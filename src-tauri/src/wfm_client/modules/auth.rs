@@ -42,9 +42,10 @@ impl AuthModule {
     }
 
     pub async fn me(&self) -> Result<UserProfile, AppError> {
+        // Use v2 endpoint: /v2/me
         match self
             .client
-            .get::<UserProfile>("/profile", Some("profile"))
+            .get::<UserProfile>("https://api.warframe.market/v2/me", Some("profile"))
             .await
         {
             Ok(ApiResult::Success(user, _)) => {

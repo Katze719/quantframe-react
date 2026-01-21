@@ -102,10 +102,20 @@ async fn setup_manages(app: &mut App) -> Result<(), AppError> {
     );
 
     // Create the database connection and store it and run the migrations
-    let conn = Database::connect(db_url)
+    let conn = Database::connect(db_url.clone())
         .await
-        .expect("Database connection failed");
-    Migrator::up(&conn, None).await.unwrap();
+        .expect(&format!("Database connection failed. URL: {}", db_url));
+
+    Migrator::up(&conn, None)
+        .await
+        .map_err(|e| {
+            eprintln!("Migration error details: {:?}", e);
+            format!(
+                "Database migration failed: {}. Database path: {}",
+                e, db_url
+            )
+        })
+        .expect("Database migration failed");
 
     // Create and manage Notification state
     let app_arc: Arc<Mutex<AppState>> = Arc::new(Mutex::new(AppState::new(

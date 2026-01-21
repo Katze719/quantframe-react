@@ -147,7 +147,13 @@ impl WFMClient {
         let packageinfo = app.get_app_info();
 
         let client = Client::new();
-        let new_url = format!("{}{}", self.endpoint, url);
+        // If URL is already a full URL (starts with http:// or https://), use it directly
+        // Otherwise, prepend the base endpoint
+        let new_url = if url.starts_with("http://") || url.starts_with("https://") {
+            url.to_string()
+        } else {
+            format!("{}{}", self.endpoint, url)
+        };
 
         let request = client
             .request(method.clone(), Url::parse(&new_url).unwrap())

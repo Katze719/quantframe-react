@@ -147,9 +147,33 @@ impl OrderModule {
     }
 
     pub async fn get_my_orders(&mut self) -> Result<Orders, AppError> {
-        let auth = self.client.auth.lock()?.clone();
-        let orders = self.get_user_orders(auth.ingame_name.as_str()).await?;
-        Ok(orders)
+        // Use v2 endpoint: /v2/orders/my
+        let url = "https://api.warframe.market/v2/orders/my";
+        match self.client.get::<Orders>(url, None).await {
+            Ok(ApiResult::Success(payload, _headers)) => {
+                let total_orders = payload.buy_orders.len() + payload.sell_orders.len();
+
+                self.client.debug(
+                    &self.debug_id,
+                    &self.get_component("GetMyOrders"),
+                    format!("{} orders were fetched.", total_orders).as_str(),
+                    None,
+                );
+                self.set_order_count(total_orders as i64)?;
+                return Ok(payload);
+            }
+            Ok(ApiResult::Error(error, _headers)) => {
+                return Err(self.client.create_api_error(
+                    &self.get_component("GetMyOrders"),
+                    error,
+                    eyre!("There was an error fetching my orders"),
+                    LogLevel::Error,
+                ));
+            }
+            Err(err) => {
+                return Err(err);
+            }
+        }
     }
 
     pub async fn find_order_by_url_sub_type(
