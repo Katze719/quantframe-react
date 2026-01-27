@@ -1,0 +1,34 @@
+app-id: dev.kenya.quantframe
+runtime: org.gnome.Platform
+runtime-version: "46"
+sdk: org.gnome.Sdk
+command: Quantframe
+
+rename-desktop-file: Quantframe.desktop
+rename-icon: Quantframe
+
+finish-args:
+  --socket=wayland
+  --socket=fallback-x11
+  --device=dri
+  --share=ipc
+  --share=network
+  --filesystem=home
+  --filesystem=xdg-run/pipewire
+
+modules:
+  - name: quantframe
+    buildsystem: simple
+    sources:
+      - type: file
+        path: quantframe.deb
+        dest-filename: quantframe.deb
+    build-commands:
+      - ar x quantframe.deb
+      - mkdir -p qfdeb && tar xf data.tar.gz -C qfdeb
+      - install -Dm755 qfdeb/usr/bin/Quantframe /app/bin/Quantframe
+      - cp -a qfdeb/usr/lib/Quantframe /app/lib/
+      - install -Dm644 qfdeb/usr/share/applications/Quantframe.desktop /app/share/applications/Quantframe.desktop
+      - install -Dm644 qfdeb/usr/share/icons/hicolor/32x32/apps/Quantframe.png /app/share/icons/hicolor/32x32/apps/Quantframe.png
+      - install -Dm644 qfdeb/usr/share/icons/hicolor/128x128/apps/Quantframe.png /app/share/icons/hicolor/128x128/apps/Quantframe.png
+      - install -Dm644 qfdeb/usr/share/icons/hicolor/256x256@2/apps/Quantframe.png /app/share/icons/hicolor/256x256@2/apps/Quantframe.png

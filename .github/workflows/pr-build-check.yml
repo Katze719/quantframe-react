@@ -70,3 +70,55 @@ jobs:
         run: pnpm tauri build --debug --no-bundle
         env:
           TAURI_SKIP_SIGNING: "true"
+
+  flatpak-build:
+    name: Flatpak Build
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v2
+        with:
+          version: 9.12.1
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install system and Flatpak dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.0-dev libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
+            flatpak flatpak-builder
+          sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          sudo flatpak install -y flathub org.gnome.Platform//46 org.gnome.Sdk//46
+
+      - name: Install frontend dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Tauri app (deb)
+        run: pnpm tauri build --bundles deb -c '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - name: Prepare .deb for Flatpak
+        run: |
+          DEB="$(ls src-tauri/target/release/bundle/deb/*.deb | head -1)"
+          cp "$DEB" flatpak/quantframe.deb
+
+      - name: Build Flatpak bundle
+        run: |
+          cd flatpak
+          flatpak-builder --force-clean --repo=repo build-dir dev.kenya.quantframe.ci.yaml
+          flatpak build-bundle repo ../Quantframe.flatpak dev.kenya.quantframe
+
+      - name: Upload Flatpak as artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: flatpak-pr-${{ github.event.pull_request.number || 'manual' }}
+          path: Quantframe.flatpak
