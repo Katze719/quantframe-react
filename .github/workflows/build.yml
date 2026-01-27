@@ -98,7 +98,7 @@ jobs:
       - name: Build Tauri app (deb)
         run: pnpm tauri build -- --bundles deb -c '{"bundle":{"createUpdaterArtifacts":false}}'
         env:
-          CI: "1"
+          CI: "true"
 
       - name: Prepare .deb for Flatpak
         run: |
