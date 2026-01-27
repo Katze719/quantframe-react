@@ -96,9 +96,9 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Tauri app (deb)
-        run: pnpm tauri build
+        run: pnpm tauri build -- --bundles deb -c '{"bundle":{"createUpdaterArtifacts":false}}'
         env:
-          TAURI_SKIP_SIGNING: "true"
+          CI: "1"
 
       - name: Prepare .deb for Flatpak
         run: |
