@@ -96,7 +96,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build Tauri app (deb)
-        run: pnpm tauri build -- --bundles deb -c '{"bundle":{"createUpdaterArtifacts":false}}'
+        run: pnpm tauri build --bundles deb -c '{"bundle":{"createUpdaterArtifacts":false}}'
         env:
           CI: "true"
 
