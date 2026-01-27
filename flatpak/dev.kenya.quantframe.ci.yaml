@@ -1,10 +1,6 @@
-# Flatpak manifest for Quantframe (CI/build from .deb)
-# Used when building via GitHub Actions; the .deb is produced by "pnpm tauri build" and
-# copied to flatpak/quantframe.deb before running flatpak-builder.
-
 app-id: dev.kenya.quantframe
 runtime: org.gnome.Platform
-runtime-version: "48"
+runtime-version: "46"
 sdk: org.gnome.Sdk
 command: Quantframe
 
@@ -12,15 +8,13 @@ rename-desktop-file: Quantframe.desktop
 rename-icon: Quantframe
 
 finish-args:
-  --share=ipc
   --socket=wayland
-  --socket=x11
   --socket=fallback-x11
   --device=dri
+  --share=ipc
   --share=network
   --filesystem=home
   --filesystem=xdg-run/pipewire
-  --env=WINIT_UNIX_BACKEND=x11
 
 modules:
   - name: quantframe
@@ -32,7 +26,9 @@ modules:
     build-commands:
       - ar x quantframe.deb
       - mkdir -p qfdeb && tar xf data.tar.gz -C qfdeb
-      - mkdir -p /app/bin /app/lib /app/share
-      - cp -a qfdeb/usr/bin/. /app/bin/
-      - cp -a qfdeb/usr/lib/. /app/lib/
-      - cp -a qfdeb/usr/share/. /app/share/
+      - install -Dm755 qfdeb/usr/bin/Quantframe /app/bin/Quantframe
+      - cp -a qfdeb/usr/lib/Quantframe /app/lib/
+      - install -Dm644 qfdeb/usr/share/applications/Quantframe.desktop /app/share/applications/Quantframe.desktop
+      - install -Dm644 qfdeb/usr/share/icons/hicolor/32x32/apps/Quantframe.png /app/share/icons/hicolor/32x32/apps/Quantframe.png
+      - install -Dm644 qfdeb/usr/share/icons/hicolor/128x128/apps/Quantframe.png /app/share/icons/hicolor/128x128/apps/Quantframe.png
+      - install -Dm644 qfdeb/usr/share/icons/hicolor/256x256@2/apps/Quantframe.png /app/share/icons/hicolor/256x256@2/apps/Quantframe.png
