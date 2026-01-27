@@ -12,14 +12,15 @@ rename-desktop-file: Quantframe.desktop
 rename-icon: Quantframe
 
 finish-args:
-  # X11 + Wayland
   --share=ipc
   --socket=wayland
+  --socket=x11
   --socket=fallback-x11
   --device=dri
   --share=network
   --filesystem=home
   --filesystem=xdg-run/pipewire
+  --env=WINIT_UNIX_BACKEND=x11
 
 modules:
   - name: quantframe

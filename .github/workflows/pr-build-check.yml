@@ -115,7 +115,7 @@ jobs:
         run: |
           cd flatpak
           flatpak-builder --force-clean --repo=repo build-dir dev.kenya.quantframe.ci.yaml
-          flatpak build-bundle repo ../Quantframe.flatpak dev.kenya.quantframe pr-${{ github.event.pull_request.number || 'manual' }}
+          flatpak build-bundle repo ../Quantframe.flatpak dev.kenya.quantframe
 
       - name: Upload Flatpak as artifact
         uses: actions/upload-artifact@v4
