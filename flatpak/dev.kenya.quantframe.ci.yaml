@@ -30,9 +30,8 @@ modules:
         dest-filename: quantframe.deb
     build-commands:
       - ar x quantframe.deb
-      - mkdir -p /tmp/qfdeb
-      - tar xf data.tar.gz -C /tmp/qfdeb
+      - mkdir -p qfdeb && tar xf data.tar.gz -C qfdeb
       - mkdir -p /app/bin /app/lib /app/share
-      - cp -a /tmp/qfdeb/usr/bin/. /app/bin/
-      - cp -a /tmp/qfdeb/usr/lib/. /app/lib/
-      - cp -a /tmp/qfdeb/usr/share/. /app/share/
+      - cp -a qfdeb/usr/bin/. /app/bin/
+      - cp -a qfdeb/usr/lib/. /app/lib/
+      - cp -a qfdeb/usr/share/. /app/share/
